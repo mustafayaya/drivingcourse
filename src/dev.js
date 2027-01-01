@@ -1,6 +1,9 @@
 // Gelistirme yardimcisi (?dev): sahneyi istenen noktadan cizer
 window.shot = (x, y, z, tx, ty, tz, fov = 55) => { const s = window.sim; s.freeze = true; s.cam.fov = fov; s.cam.aspect = innerWidth / innerHeight; s.cam.updateProjectionMatrix(); s.cam.position.set(x, y, z); s.cam.lookAt(tx, ty, tz); s.view.update(s.car, 0, false, 0); s.traffic.render(0); s.world.update(10, x, z, s.cam.position); s.renderer.render(s.scene, s.cam); return 'ok'; };
 
+// Aracin yerel ekseninde verilen noktadan bakar (kabin ve acilan kapaklar icin)
+window.inn = (x, y, z, tx, ty, tz, fov = 60, e = 1) => { const s = window.sim, B = s.view.body, V = s.cam.position.constructor; s.freeze = true; B.updateWorldMatrix(true, true); const a = B.localToWorld(new V(x, y, z)), b = B.localToWorld(new V(tx, ty, tz)), inside = Math.abs(x) < .8 && Math.abs(z) < 1.5; for (const m of s.view.panes) m.visible = !inside; s.cam.near = .03; s.cam.fov = fov; s.cam.updateProjectionMatrix(); s.cam.position.copy(a); s.cam.lookAt(b); s.renderer.toneMappingExposure = .82 * e; s.renderer.render(s.scene, s.cam); return 'ok'; };
+window.adv = n => { const s = window.sim; s.freeze = true; for (let i = 0; i < n; i++) { s.step(1 / 60); s.draw(1 / 60, false); } return 'ok'; };
 // Ornek surucu: simulasyonu gercek tuslarla bastan sona surer (uctan uca test)
 import { ROUTE, MANEUVERS, START, HILL_ZONE, Z, STOP, RB, PED_X, lightState, signFor, isEW } from './map.js';
 import { SPEC } from './vehicle.js';

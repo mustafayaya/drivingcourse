@@ -8,6 +8,7 @@ import { Exam } from './exam.js';
 import { Sound } from './audio.js';
 import { UI } from './ui.js';
 import { Quiz } from './quiz.js';
+import { setEnv } from './carmat.js';
 import { START, groundH } from './map.js';
 
 const $ = id => document.getElementById(id);
@@ -63,6 +64,10 @@ function step(dt) {
   exam.update(dt, time); const b = car.signal || car.hazard; if (b) { blinkT += dt; const on = blinkT % .72 < .36; if (on !== blinkOn) { blinkOn = on; snd.tick(on); } } else { blinkT = 0; blinkOn = false; } return starter;
 }
 
+// Arabalarin boyasi ve cami baslangic sokagini yansitir
+function streetEnv() {
+  view.root.visible = false; draw(.016); const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cc = new THREE.CubeCamera(.3, 900, rt); cc.position.set(START.x, 1.3, START.z); cc.update(renderer, scene); const pm = new THREE.PMREMGenerator(renderer); setEnv(pm.fromCubemap(rt.texture).texture); rt.dispose(); view.root.visible = true;
+}
 const V = new THREE.Vector3(), cp = new THREE.Vector3(40, 9, 30), ct = new THREE.Vector3();
 function camera(dt) {
   const k = 1 - Math.exp(-dt * 9); cam.near = .08;
@@ -81,7 +86,7 @@ function draw(dt, starter) {
 }
 let last = performance.now();
 function frame(now) { requestAnimationFrame(frame); if (window.sim?.freeze) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000); last = now; let st = false; if (state === 'run') st = step(dt); else if (state === 'menu') { time += dt; traffic.update(dt, time, car, peds.list); peds.update(dt, car); } draw(dt, st); }
-menu(); draw(.016); $('load').remove(); requestAnimationFrame(frame);
+menu(); streetEnv(); draw(.016); $('load').remove(); requestAnimationFrame(frame);
 
 // Test kancasi: ?dev ile acilir
 if (new URLSearchParams(location.search).has('dev')) { import('./dev.js'); window.sim = { car, ctl, traffic, peds, world, view, renderer, scene, cam, begin, step, draw, press, get exam() { return exam; }, get quiz() { return quiz; }, get state() { return state; }, set auto(f) { auto = f; }, set cam_(m) { camMode = m; }, look }; }

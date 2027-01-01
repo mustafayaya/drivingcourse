@@ -24,7 +24,9 @@ Sonra http://localhost:5173 adresini açın. Kurulum ve derleme yok. Three.js ve
 | `src/quiz.js` | I. Bölüm: araç bilgisi soruları, bakış açıları, gösterilen parçalar |
 | `src/traffic.js` | Trafikteki araçlar ve yayalar |
 | `src/world.js`, `src/textures.js`, `src/geo.js` | Şehrin grafikleri |
-| `src/car.js`, `src/parts.js` | Araç modeli, kokpit, aynalar; motor bölmesi, bagaj, kumandalar |
+| `src/body.js`, `src/cabin.js`, `src/bays.js` | Araç modeli: dış gövde ve jantlar; kabin; motor bölmesi, bagaj ve avadanlık |
+| `src/surf.js`, `src/carmat.js`, `src/parts.js` | Modelin yüzey araçları, malzemeleri, ortak küçük parçaları |
+| `src/car.js` | Sınav aracı, aynalar, trafikteki ve park hâlindeki araçlar |
 | `src/ui.js`, `src/audio.js`, `src/main.js` | Arayüz, ses, ana döngü |
 | `src/dev.js` | Test sürücüsü |
 
