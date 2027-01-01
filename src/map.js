@@ -26,7 +26,7 @@ const CONTROL = [
   ['minorEW', 'light', 'minorNS'],   // z = -310
 ];
 for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++)
-  NODES.push({ i, j, x: X[i], z: Z[j], control: CONTROL[j][i], offset: (i * 7 + j * 11) % 20, holder: null });
+  NODES.push({ i, j, x: X[i], z: Z[j], control: CONTROL[j][i], offset: (i * 7 + j * 11) % 20, clock: null, holder: null });
 export const nodeAt = (i, j) => NODES[j * 3 + i];
 
 // DUR / YOL VER / null: bu yonden gelen icin levha
@@ -38,9 +38,10 @@ export function signFor(node, d) {
 }
 
 // --- Trafik isiklari ---
-const GREEN = 15, YELLOW = 3, CLEAR = 1.5, HALFC = GREEN + YELLOW + CLEAR;
+export const HALFC = 19.5;
+const GREEN = 15, YELLOW = 3;
 export function lightState(node, d, t) {
-  let p = (t + node.offset) % (2 * HALFC);
+  let p = (node.clock ?? t + node.offset) % (2 * HALFC); // clock: derste isigi ders yonetir
   if (!isEW(d)) p = (p + HALFC) % (2 * HALFC);
   if (p < GREEN) return 'green';
   if (p < GREEN + YELLOW) return 'yellow';
@@ -142,28 +143,12 @@ export function turnPoints(n, a, b) {
   return out;
 }
 
-// --- Sinav guzergahi ---
+// --- Ders alanlari ---
 export const START = { x: 24, z: PARK, dir: DIR.E };
-export const PARK_SLOT = { x0: 63.9, x1: 71.1, z: -PARK };        // paralel park cebi
-export const HILL_ZONE = { x: X[2], z0: -200, z1: -172 };         // yokusta dur-kalk
-export const REV_ZONE = { x0: 168, x1: 262, z: Z[2] - PARK };     // geri gitme alani (park yok)
-const { E, W, N, S } = DIR;
-export const MANEUVERS = [
-  { n: nodeAt(1, 0), a: E, b: E, turn: 'straight', say: 'İleride trafik ışıklarından düz devam edin.', label: 'Işıklardan düz' },
-  { n: nodeAt(2, 0), a: E, b: N, turn: 'left', say: 'DUR levhasında durun, yolu kontrol edip sola dönün.', label: 'Sola dön' },
-  { n: nodeAt(2, 1), a: N, b: N, turn: 'straight', say: 'Işıklardan düz devam edin.', label: 'Işıklardan düz' },
-  { n: nodeAt(2, 2), a: N, b: W, turn: 'left', say: 'Kavşakta yol vererek sola dönün.', label: 'Yol ver, sola dön' },
-  { n: nodeAt(1, 2), a: W, b: S, turn: 'left', say: 'Işıklardan sola dönün. Karşıdan gelene yol verin.', label: 'Işıklardan sola' },
-  { n: nodeAt(1, 1), a: S, b: E, turn: 'round', say: 'Dönel kavşaktan üçüncü çıkışa girin.', label: '3. çıkış' },
-  { n: nodeAt(2, 1), a: E, b: S, turn: 'right', say: 'Işıklardan sağa dönün.', label: 'Sağa dön' },
-  { n: nodeAt(2, 0), a: S, b: W, turn: 'right', say: 'İlk kavşaktan sağa dönün.', label: 'Sağa dön' },
-  { n: nodeAt(1, 0), a: W, b: W, turn: 'straight', say: 'Işıklardan düz devam edin.', label: 'Işıklardan düz' },
-];
-export const ROUTE = (() => {
-  const pts = [{ x: START.x, z: LANE }];
-  for (const m of MANEUVERS) { m.i0 = pts.length; pts.push(...turnPoints(m.n, m.a, m.b)); m.i1 = pts.length - 1; }
-  pts.push({ x: 40, z: -LANE });
-  const r = new Path(pts);
-  for (const m of MANEUVERS) { m.s0 = r.s[m.i0]; m.s1 = r.s[m.i1]; }
-  return r;
-})();
+export const PARK_SLOT = { x0: 63.9, x1: 71.1, z: -PARK };        // iki arac arasindaki cep
+export const PARK_ZONE = { x0: 168, x1: 262, z: Z[2] - PARK };     // park dersi alani (park etmis arac yok)
+// via: [{ n, a, b }] kavsaklari sirayla gecen yol; her kavsagin s0..s1 araligi doner
+export function makeRoute(from, via, to) {
+  const pts = [from], M = via.map(m => { const i0 = pts.length; pts.push(...turnPoints(m.n, m.a, m.b)); return { ...m, i0, i1: pts.length - 1 }; }); pts.push(to);
+  const path = new Path(pts); for (const m of M) { m.s0 = path.s[m.i0]; m.s1 = path.s[m.i1]; } return { path, turns: M };
+}

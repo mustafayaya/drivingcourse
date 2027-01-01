@@ -1,8 +1,35 @@
-# Direksiyon Sınavı Simülatörü
+# Minik Sürücü
 
-MEB B sınıfı direksiyon sınavı mantığında, tarayıcıda çalışan 3B sürüş simülasyonu.
+6-8 yaş (1. ve 2. sınıf) için, tarayıcıda çalışan basit ve sesli bir 3B sürüş oyunu. Amaç sınava hazırlamak değil, trafikte doğru davranışı erken yaşta öğretmek.
 
-**Oyna:** https://mustafayaya.github.io/drivingcourse/ (klavyeli bilgisayar gerekir)
+**Oyna:** https://mustafayaya.github.io/drivingcourse/ (bilgisayar, tablet veya telefon)
+
+## Dersler
+
+| Ders | Çocuk ne öğrenir |
+| --- | --- |
+| 1. Arabayı tanı | Direksiyon, gaz, fren, tekerlek, ayna, far ve motor ne işe yarar |
+| 2. Git ve dur | Önce kemer, sonra gaz; fren ile istenen yerde durmak |
+| 3. Şeridinde git | Kendi şeridinde kalarak yıldız toplamak |
+| 4. Trafik ışığı | Kırmızıda durmak, sarıda yavaşlamak, yeşilde yola bakıp geçmek |
+| 5. Yaya geçidi | Yayaya yol vermek |
+| 6. Sinyal ver, dön | Dönmeden önce sinyal, DUR levhasında durup iki yana bakmak |
+| 7. Park et | Kenara yanaşmak, durunca motoru kapatmak |
+| 8. Şehir turu | Öğrenilenlerin hepsi bir arada |
+
+Bütün dersler açıktır. Her ders 1-3 yıldız verir, puan düşmez. Çocuk bir kuralı kaçırırsa araba kendiliğinden durur ve nedeni kısa bir cümleyle anlatılır. Yıldızlar yalnızca kullanılan tarayıcıda saklanır.
+
+## Kumanda
+
+| İş | Klavye | Ekran |
+| --- | --- | --- |
+| Gaz / fren | ↑ / ↓ (veya boşluk) | Yeşil / kırmızı pedal |
+| Sağa / sola | → / ← | Ok düğmeleri |
+| Sinyal | Q / E | Turuncu oklar |
+| Kemer / motoru kapat | Enter | Ortadaki sarı düğme |
+| Kamera / mola | C / Esc | Sağ üstteki düğmeler |
+
+Vites otomatiktir, hız sınırlıdır ve şerit desteği vardır. Basılacak düğme ekranda parlar. Yönergeler cihazın Türkçe sesiyle okunur; cihazda Türkçe ses yoksa yalnızca yazı ve simge görünür.
 
 ## Çalıştırma
 
@@ -16,34 +43,19 @@ Sonra http://localhost:5173 adresini açın. Kurulum ve derleme yok. Three.js ve
 
 | Dosya | İçerik |
 | --- | --- |
-| `src/map.js` | Şehir planı, kavşaklar, ışık süreleri, yokuş, sınav güzergâhı |
-| `src/vehicle.js` | Motor, debriyaj, vites, fren ve direksiyon fiziği |
-| `src/input.js` | Tuşlardan pedala ve direksiyona geçiş |
-| `src/rules.js` | Hata listesi, renkleri ve puanları |
-| `src/exam.js` | Sınav akışı ve hata tespiti |
-| `src/quiz.js` | I. Bölüm: araç bilgisi soruları, bakış açıları, gösterilen parçalar |
-| `src/traffic.js` | Trafikteki araçlar ve yayalar |
+| `src/lessons.js` | Dersler, yönergeler, öğretmen freni, yıldızlar |
+| `src/quiz.js` | "Arabayı tanı" dersi |
+| `src/guide.js` | Yoldaki mavi oklar, durma alanları, yıldızlar |
+| `src/vehicle.js`, `src/input.js` | Otomatik vitesli araç; tuş ve dokunma |
+| `src/map.js`, `src/traffic.js` | Şehir planı, ışıklar, güzergâhlar; araçlar ve yayalar |
 | `src/world.js`, `src/textures.js`, `src/geo.js` | Şehrin grafikleri |
-| `src/body.js`, `src/cabin.js`, `src/bays.js` | Araç modeli: dış gövde ve jantlar; kabin; motor bölmesi, bagaj ve avadanlık |
-| `src/surf.js`, `src/carmat.js`, `src/parts.js` | Modelin yüzey araçları, malzemeleri, ortak küçük parçaları |
-| `src/car.js` | Sınav aracı, aynalar, trafikteki ve park hâlindeki araçlar |
-| `src/ui.js`, `src/audio.js`, `src/main.js` | Arayüz, ses, ana döngü |
-| `src/dev.js` | Test sürücüsü |
-
-## Puanlama
-
-Hata renkleri ve madde numaraları MEB'in 09/01/2025'ten sonraki sınavlarda kullanılan [Ek-4 formundan](https://ookgm.meb.gov.tr/meb_iys_dosyalar/2024_12/10103638_direksiyonegitimdersisinavdegerlendirmeformuek4.pdf) alındı ([duyuru](https://ookgm.meb.gov.tr/www/09012025-tarihinden-sonra-yapilacak-direksiyon-egitim-dersi-uygulama-sinavlarinda-kulllanilacak-milli-egitim-bakanligi-ozel-motorlu-tasit-suruculeri-kursu-yonetmeligi-ekinde-yer-alan-yeni-ek-3-ve-ek-4-direksiyon-egitimi-degerlendirme-formlari/icerik/2107)). Liste `src/rules.js` içinde, tespit `src/exam.js` içindedir.
-
-Formda 1 kırmızı, 2 sarı veya 5 mavi hata sınavı bitirir. Formda puan yoktur: 100 puan ve 70 barajı bu sınırlara denk gelecek şekilde simülatör için tasarlandı (kırmızı 35, sarı 16, mavi 7). Her renk kendi sınırıyla değerlendirilir: 4 mavi ve 1 sarı sınavı bitirmez, bu yüzden sınır dolmadan puan 70'in altına inmez.
-
-**I. Bölüm:** sürüşten önce formun 1–16. maddeleri sırayla sorulur. Aday parçayı aracın üzerinde tıklayarak gösterir. Bir maddenin herhangi bir adımında yanlış gösterirse o maddeden bir mavi hata alır. 17. madde otomatik vitesli, 18–20 elektrikli araçlar içindir, sorulmaz. Form kaç maddenin sorulacağını belirtmiyor; burada hepsi sorulur. Yağ ve hararet göstergesinin tehlike durumu ile vites sayısı şıklıdır; şıklar ve ipuçları formda yoktur, simülatör için yazıldı. Antrenmanda sorular atlanabilir.
-
-**Formda ölçüsü verilmeyen, burada seçilen eşikler:** hız 55 km/sa üstü, dönüşe giriş 34 km/sa üstü, orta çizgiyi 17 cm aşma, geri giderken 45 cm gezdirme, parkta 4. gereksiz duruş.
-
-**Yorumla eşleştirilenler:** yokuşta ya da geri gidiş alanında durmama 13-b, park cebi üzerinde sürüş 10-c, yanaşıp durma 20-a / 20-b / 20-c sayılır. Açık unutulan sinyal ve ayağı debriyajda tutma formda olmadığı için yalnızca uyarıdır.
-
-**Henüz olmayanlar:** 4 dar alanda geri dönüş, 8 geri giderken sağa (L) dönüş, 14 sollama, 19 ani fren, gece sürüşü maddeleri, 13-g takip mesafesi, 15-b geçide yaklaşırken yavaşlama.
+| `src/body.js`, `src/cabin.js`, `src/bays.js` | Araç modeli: dış gövde; kabin; motor bölmesi ve bagaj |
+| `src/surf.js`, `src/carmat.js`, `src/parts.js`, `src/car.js` | Modelin yüzey araçları, malzemeleri, parçaları; aynalar ve diğer arabalar |
+| `src/ui.js`, `src/navmap.js`, `src/audio.js`, `src/main.js` | Arayüz, konsoldaki harita, ses, ana döngü |
+| `src/dev.js` | Sanal çocuklarla test |
 
 ## Test
 
-`http://localhost:5173/?dev` sayfasının konsolunda `runPilot()` bütün parkuru tuşlarla sürer ve hataları döndürür (araç bilgisi sorularını atlar). Beklenen sonuç: `state: "result"`, boş `log`.
+`http://localhost:5173/?dev` sayfasının konsolunda `runKid('tur', 'iyi')` bir dersi baştan sona sürer. İkinci değer sanal çocuğun huyudur: `iyi` söyleneni yapar, `hizli` hep gaza basar, `dalgin` rastgele de basar. Beklenen: `state: "result"`, `red: 0` ve `car`, `ped`, `parked` değerlerinin 0'dan büyük olması.
+
+MEB direksiyon sınavı mantığındaki eski sürüm depo geçmişinde `f411a9f` kaydındadır.

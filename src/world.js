@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as T from './textures.js';
 import { Mesher, rng } from './geo.js';
-import { X, Z, HALF, LANE, LANE_EDGE, PARK, FILLET, CROSS, STOP, CURB_H, RB, BOUND, PED_X, DIR, NODES, BLOCKS, PARK_SLOT, REV_ZONE, HILL_ZONE, rightOf, isEW, signFor, lightState, groundH, curbDepth } from './map.js';
+import { X, Z, HALF, LANE, LANE_EDGE, PARK, FILLET, CROSS, STOP, CURB_H, RB, BOUND, PED_X, DIR, NODES, BLOCKS, PARK_SLOT, PARK_ZONE, rightOf, isEW, signFor, lightState, groundH, curbDepth } from './map.js';
 
 export const SUN = new THREE.Vector3(0.50, 1.0, 0.36).normalize();
 const FOG = 0xc3d3de;
@@ -102,11 +102,10 @@ export function buildWorld(scene, renderer) {
     const r = rightOf(d), p = (f, l) => { const x = n.x - d.x * (dist - f) + r.x * (LANE + l), z = n.z - d.z * (dist - f) + r.z * (LANE + l); return [x, groundH(z) + .014, z]; };
     m.quad(p(0, .08), p(2.4, .08), p(2.4, -.08), p(0, -.08)); m.quad(p(2.4, .38), p(4, 0), p(4, 0), p(2.4, -.38)); m.quad(p(1.2, .08), p(1.7, .75), p(1.9, .75), p(1.6, .08)); m.quad(p(1.5, .5), p(1.95, 1.15), p(2.05, 1.1), p(2.1, .5));
   }
-  // Sinav alanlari: sari sinirlar
+  // Park alanlari: sari sinirlar
   const ybox = (x0, x1, z0, z1) => { const w = .12; for (const q of [[x0, x1, z0, z0 + w], [x0, x1, z1 - w, z1], [x0, x0 + w, z0, z1], [x1 - w, x1, z0, z1]]) yl.rect(...q, .02, 1.4); };
-  ybox(REV_ZONE.x0, REV_ZONE.x1, Z[2] - HALF + .05, Z[2] - LANE_EDGE + .06);
+  ybox(PARK_ZONE.x0, PARK_ZONE.x1, Z[2] - HALF + .05, Z[2] - LANE_EDGE + .06);
   ybox(PARK_SLOT.x0, PARK_SLOT.x1, -HALF + .05, -LANE_EDGE + .06);
-  ybox(HILL_ZONE.x + .1, HILL_ZONE.x + LANE_EDGE, HILL_ZONE.z0, HILL_ZONE.z1);
   const pT = T.paint(), po = { map: pT, roughness: .75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 };
   scene.add(wr.mesh(S({ map: T.wear(), transparent: true, depthWrite: false, roughness: .7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })), mk.mesh(S(po)), yl.mesh(S({ ...po, color: 0xffc01f, polygonOffsetUnits: -9 })));
 
@@ -229,8 +228,8 @@ export function buildWorld(scene, renderer) {
   }
   function ew(d) { return d.x !== 0; }
   for (const d of [DIR.E, DIR.W]) { const n = { x: PED_X, z: 0 }; sign(T.SIGN.ped, n, d, 2.4, HALF + .6); sign(T.SIGN.pedWarn, n, d, 42); }
-  sign(T.SIGN.hill, { x: X[2], z: -165 }, DIR.N, 8); sign(T.SIGN.exam, { x: X[2], z: HILL_ZONE.z1 }, DIR.N, 0, HALF + .7, 2.3, 1.1);
-  signAt(T.SIGN.exam, REV_ZONE.x1, Z[2] - HALF - .8, DIR.W, 2.3, 1.1); signAt(T.SIGN.park, PARK_SLOT.x1 + 1, -HALF - .8, DIR.W);
+  sign(T.SIGN.hill, { x: X[2], z: -165 }, DIR.N, 8);
+  signAt(T.SIGN.park, PARK_ZONE.x1, Z[2] - HALF - .8, DIR.W); signAt(T.SIGN.park, PARK_SLOT.x1 + 1, -HALF - .8, DIR.W);
   scene.add(sg.mesh(S({ map: T.signs(), alphaTest: .5, roughness: .45, metalness: .1, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 }), true));
   out.updateLights = t => { for (const L of out.lights) { const s = lightState(L.node, L.d, t); if (s === L.s) continue; L.s = s; L.mats.red.color.setHex(s === 'red' || s === 'redyellow' ? lampOn.red : 0x2a0806); L.mats.yellow.color.setHex(s === 'yellow' || s === 'redyellow' ? lampOn.yellow : 0x2a1d04); L.mats.green.color.setHex(s === 'green' ? lampOn.green : 0x05240f); } };
 
@@ -268,7 +267,7 @@ export function buildWorld(scene, renderer) {
   for (const z of Z) { bar(BOUND.x0 + 6, z, true); bar(BOUND.x1 - 6, z, true); } for (const x of X) { bar(x, BOUND.z0 + 6); bar(x, BOUND.z1 - 6); }
 
   // --- Park halindeki araclar ---
-  const skip = (x, z) => (x > START_X[0] && x < START_X[1] && z > 0 && z < 8) || (Math.abs(x - PED_X) < 13 && Math.abs(z) < 8) || (z < Z[2] && z > Z[2] - 8 && x > REV_ZONE.x0 - 8 && x < REV_ZONE.x1 + 8) || (z < 0 && z > -8 && x > 30 && x < 92) || (x > X[2] && x < X[2] + 8 && z > HILL_ZONE.z0 - 6 && z < HILL_ZONE.z1 + 6);
+  const skip = (x, z) => (x > START_X[0] && x < START_X[1] && z > 0 && z < 8) || (Math.abs(x - PED_X) < 13 && Math.abs(z) < 8) || (z < Z[2] && z > Z[2] - 8 && x > PARK_ZONE.x0 - 8 && x < PARK_ZONE.x1 + 8) || (z < 0 && z > -8 && x > 30 && x < 92) || (x > X[2] && x < X[2] + 8 && z > -206 && z < -166);
   const START_X = [10, 62];
   const addP = (x, z, dir) => { if (!skip(x, z)) out.parked.push({ x, z, dir, c: Math.floor(R() * 8) }); };
   for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) for (let x = X[i] + 36; x < X[i + 1] - 34; x += 6.4) { if (R() < .55) addP(x + R() * .4, Z[j] + PARK + .25, DIR.E); if (R() < .55) addP(x + R() * .4, Z[j] - PARK - .25, DIR.W); }
@@ -276,7 +275,7 @@ export function buildWorld(scene, renderer) {
   out.parked.push({ x: PARK_SLOT.x0 - 2.15, z: -PARK - .2, dir: DIR.W, c: 1 }, { x: PARK_SLOT.x1 + 2.15, z: -PARK - .2, dir: DIR.W, c: 5 });
   const cn = new Mesher(); cn.cyl(.02, .15, .62, 0xf0541e, 0, .33, 0, 16); cn.cyl(.075, .105, .16, 0xf5f5f0, 0, .36, 0, 16); cn.box(.38, .04, .38, 0x2a2a2a, 0, .02, 0);
   const cg = cn.geometry(), cm = S({ vertexColors: true, roughness: .6 });
-  for (const [x, z] of [[PARK_SLOT.x0 + .1, -HALF - .35], [PARK_SLOT.x1 - .1, -HALF - .35], [REV_ZONE.x0, Z[2] - LANE_EDGE - .3], [REV_ZONE.x1 + 2, Z[2] - LANE_EDGE - .3]]) { const m = new THREE.Mesh(cg, cm); m.position.set(x, groundH(z) + (curbDepth(x, z) > 0 ? CURB_H : 0), z); m.castShadow = true; scene.add(m); out.cones.push({ x, z, r: .17, mesh: m }); }
+  for (const [x, z] of [[PARK_SLOT.x0 + .1, -HALF - .35], [PARK_SLOT.x1 - .1, -HALF - .35], [PARK_ZONE.x0, Z[2] - LANE_EDGE - .3], [PARK_ZONE.x1 + 2, Z[2] - LANE_EDGE - .3]]) { const m = new THREE.Mesh(cg, cm); m.position.set(x, groundH(z) + (curbDepth(x, z) > 0 ? CURB_H : 0), z); m.castShadow = true; scene.add(m); out.cones.push({ x, z, r: .17, mesh: m }); }
 
   scene.add(misc.mesh(S({ vertexColors: true, roughness: .72, side: THREE.DoubleSide }), true));
   out.update = (t, x, z, cam) => { dome.position.copy(cam); dome.material.uniforms.t.value = t; hills.position.set(cam.x, 0, cam.z); const k = 62 * 2 / 2048 * 4, sx = Math.round(x / k) * k, sz = Math.round(z / k) * k, gy = groundH(z); sun.target.position.set(sx, gy, sz); sun.position.set(sx, gy, sz).addScaledVector(SUN, 130); out.updateLights(t); };

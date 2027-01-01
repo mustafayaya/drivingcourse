@@ -1,4 +1,4 @@
-// Otomobiller: trafik, park halindekiler ve sinav araci (dis govde body.js, kabin cabin.js). On yon -Z.
+// Otomobiller: trafik, park halindekiler ve oyuncunun araci (dis govde body.js, kabin cabin.js). On yon -Z.
 import * as THREE from 'three';
 import { Mesher } from './geo.js';
 import { tex, plate } from './textures.js';
@@ -37,7 +37,7 @@ export function parkedCars(scene, list, ground) {
 }
 function place(o, p, ground) { const f = ground(p.z + p.dir.z * 1.27), b = ground(p.z - p.dir.z * 1.27); o.position.set(p.x, (f + b) / 2, p.z); o.rotation.order = 'YXZ'; o.rotation.set(Math.atan2(f - b, 2.54), Math.atan2(-p.dir.x, -p.dir.z), 0); o.updateMatrix(); }
 
-// --- Sinav araci: dis govde + kokpit ---
+// --- Oyuncunun araci: dis govde + kokpit ---
 // Kosesi yuvarlak ayna cami; goruntu yatayda ters
 function mirrorGlass(w, h, r, inner) {
   const s = new THREE.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
@@ -49,7 +49,7 @@ export class PlayerCar {
     this.L = amber(); this.R = amber(); this.tail = red(); this.drl = std({ color: 0xf4f7fa, roughness: .3, emissive: 0xffffff, emissiveIntensity: .25 });
     const M = { paint, trim: MAT.trim, gloss: MAT.gloss, chrome: MAT.chrome, mesh: MAT.mesh, well: MAT.well, ball: MAT.ball, drl: this.drl, sigL: this.L, sigR: this.R, tail: this.tail, tailIn: std({ color: 0x4a0608, roughness: .1, metalness: .3 }), refl: MAT.refl, glass: MAT.glass, wind: MAT.wind, lens: MAT.lens }, add = (g, n, geo, m, cast) => { const x = new THREE.Mesh(geo, m); x.name = n; x.castShadow = cast; x.receiveShadow = true; g.add(x); return x; }, E = {};
     for (const n in M) E[n] = add(this.ext, n, P[n], M[n], /paint|trim|gloss/.test(n));
-    this.wheels = WHEELS.map(([x, z]) => { const w = new THREE.Mesh(wheel(true), MAT.wheel); w.rotation.order = 'YXZ'; w.position.set(x, WR, z); w.castShadow = w.receiveShadow = true; this.root.add(w); return w; }); plates(this.ext, '34 MEB 027');
+    this.wheels = WHEELS.map(([x, z]) => { const w = new THREE.Mesh(wheel(true), MAT.wheel); w.rotation.order = 'YXZ'; w.position.set(x, WR, z); w.castShadow = w.receiveShadow = true; this.root.add(w); return w; }); plates(this.ext, '34 MİN 06');
     // Kaput ve bagaj kapagi: dis yuz, ic sac, menteseye gore doner
     const flap = (y, z, list) => { const g = new THREE.Group(); g.position.set(0, y, z); this.ext.add(g); return list.map(([geo, m, cast]) => { const x = add(g, '', geo, m, cast); x.position.set(0, -y, -z); return x; }) && g; };
     const geo = (f, c) => { const m = new Mesher(); f(m, c); return m.geometry(); }, lin = std({ vertexColors: true, roughness: .55, side: THREE.DoubleSide, envMapIntensity: 1.1 }), O = P.parts;
@@ -60,8 +60,8 @@ export class PlayerCar {
     const grip = geo(m => { m.rbox(.34, .030, .018, 0x0b0c0d, 0, .718, 2.006, .04, 0, 0, .008); m.rbox(.36, .012, .016, 0xd4d9dd, 0, .738, 2.008, .04, 0, 0, .005); m.tube([[-.34, 1.045, 1.872], [-.05, 1.040, 1.893], [.06, 1.038, 1.894]], .0055, 0x0b0c0d, 12, 8); }), spoil = geo(m => { m.rbox(1.02, .022, .15, 0xffffff, 0, 1.426, 1.515, .10, 0, 0, .010, 4); }), stop = geo(m => m.rbox(.22, .010, .006, 0xffffff, 0, 1.414, 1.588, .1, 0, 0, .003, 1));
     this.hatch = flap(1.42, 1.43, [[P.hatch, paint, true], [hin, lin], [P.back, MAT.glass], [P.hatchGloss, MAT.gloss], [grip, MAT.gloss], [spoil, paint, true], [stop, this.tail]]); this.panes = [E.glass, E.wind, this.hatch.children[2]];
     this.bays = buildBays(O, wheel(true), MAT); this.ext.add(this.bays); this.open = { hood: 0, hatch: 0 }; this.dome = false;
-    // Surucu adayi tabelasi ve kapi yazilari
-    const band = tex(1024, 192, (g, w, h) => { g.fillStyle = '#c8141d'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#fff'; g.font = '800 104px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SÜRÜCÜ ADAYI', w / 2, h / 2 + 6, w - 90); }, { repeat: false });
+    // Minik surucu tabelasi ve kapi yazilari
+    const band = tex(1024, 192, (g, w, h) => { g.fillStyle = '#c8141d'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#fff'; g.font = '800 104px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MİNİK SÜRÜCÜ', w / 2, h / 2 + 6, w - 90); }, { repeat: false });
     add(this.ext, 'decal', P.decal, std({ map: band, roughness: .45, polygonOffset: true, polygonOffsetFactor: -2 })); const sm = std({ color: 0xc8141d, roughness: .35 }), sg = new THREE.Group(); add(sg, '', rbox(.92, .19, .15, .03, 5), sm, true); add(sg, '', rbox(.70, .05, .20, .012, 3), MAT.trim, true).position.y = -.10; for (const s of [-1, 1]) { const q = add(sg, '', new THREE.PlaneGeometry(.86, .161), std({ map: band, roughness: .4 })); q.position.z = s * .0755; if (s < 0) q.rotation.y = Math.PI; } sg.children[1].geometry = geo(m => m.rbox(.70, .05, .20, 0x101214, 0, 0, 0, 0, 0, 0, .012)); sg.position.set(0, 1.635, .55); this.ext.add(sg);
     this.interior();
   }
@@ -83,7 +83,7 @@ export class PlayerCar {
     this.body.rotation.set(-car.pitch * -1, 0, -car.roll * -1); this.body.position.y = car.on ? Math.sin(t * car.w * .5) * .0004 + .0 : 0;
     this.wheels.forEach((w, i) => { w.rotation.x = -car.wheelSpin; w.rotation.y = i < 2 ? -car.steer * SPEC.maxSteer : 0; });
     this.wheel.rotation.z = -car.steer * SPEC.wheelTurns * Math.PI / 180;
-    const k = Math.min(1, dt * 14), G = { N: [0, 0], 1: [-1, -1], 2: [-1, 1], 3: [0, -1], 4: [0, 1], 5: [1, -1], R: [1, 1] }[car.gear]; this.gearL.rotation.z += (-G[0] * .2 - this.gearL.rotation.z) * k; this.gearL.rotation.x += (G[1] * .24 - this.gearL.rotation.x) * k;
+    const k = Math.min(1, dt * 14), G = { N: [0, 0], 1: [-1, -1], 2: [-1, 1], 3: [0, -1], 4: [0, 1], 5: [1, -1], R: [1, 1] }[car.gear] || (car.gear === 'D' ? [0, 1] : [0, -1]); this.gearL.rotation.z += (-G[0] * .2 - this.gearL.rotation.z) * k; this.gearL.rotation.x += (G[1] * .24 - this.gearL.rotation.x) * k;
     this.hb.rotation.x += ((car.handbrake ? .62 : .04) - this.hb.rotation.x) * k; this.stalk.rotation.z += ((car.signal === 'left' ? .22 : car.signal === 'right' ? -.22 : 0) - this.stalk.rotation.z) * k;
     this.tail.emissiveIntensity = car.brake > .03 ? 2.6 : car.lights ? .7 : .12; this.L.emissiveIntensity = blink && (car.signal === 'left' || car.hazard) ? 3 : 0; this.R.emissiveIntensity = blink && (car.signal === 'right' || car.hazard) ? 3 : 0;
     const q = Math.min(1, dt * 5); this.hood.rotation.x += (this.open.hood * 1.2 - this.hood.rotation.x) * q; this.hatch.rotation.x += (this.open.hatch * -1.35 - this.hatch.rotation.x) * q; this.hood.children[1].visible = this.hood.rotation.x > .02; this.bays.visible = this.hood.rotation.x > .02 || this.hatch.rotation.x < -.02; this.drl.emissiveIntensity = car.on || car.lights ? 2.2 : .15; this.shelf.visible = this.hatch.rotation.x > -.05; this.lamp.material.emissiveIntensity = this.dome ? 2.2 : 0; this.cluster(car, blink);

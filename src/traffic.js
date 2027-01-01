@@ -10,7 +10,7 @@ const segment = (a, d, b) => { const r = rightOf(d), e0 = entryDist(a), e1 = ent
 const CRUISE = 11.8;
 
 export class Traffic {
-  constructor(scene, count = 11) {
+  constructor(scene, count = 7) {
     this.scene = scene; this.R = rng(7); this.cars = [];
     for (let k = 0; k < count; k++) { const c = k === 2 || k === 7 ? 0xf0b400 : PAINTS[k % PAINTS.length], v = trafficCar(c, `34 ${'ABCDEFHK'[k % 8]}${'RTZ'[k % 3]} ${100 + k * 77}`); scene.add(v.group); v.group.rotation.order = 'YXZ'; this.cars.push({ vis: v, k }); }
     this.reset();
@@ -19,6 +19,11 @@ export class Traffic {
     this.R = rng(7); for (const n of NODES) n.holder = null;
     const slots = []; for (const n of NODES) for (const d of D4) { const b = next(n, d); if (b) slots.push([n, d, b]); }
     for (const c of this.cars) { const i = (c.k * 7 + 5) % slots.length, [n, d, b] = slots[i]; this.spawn(c, n, d, b, .35 + .3 * this.R()); }
+  }
+  // Ders baslarken oyuncunun cevresini bosaltir
+  clear(x, z, r = 55) {
+    const slots = []; for (const n of NODES) for (const d of D4) { const b = next(n, d); if (b) { const m = segment(n, d, b).at(segment(n, d, b).len / 2, {}); if (Math.hypot(m.x - x, m.z - z) > r + 30) slots.push([n, d, b, m]); } }
+    for (const c of this.cars) if (Math.hypot(c.x - x, c.z - z) < r) { const q = slots.find(q => !this.cars.some(o => Math.hypot(o.x - q[3].x, o.z - q[3].z) < 16)); if (!q) continue; for (const n of NODES) if (n.holder === c) n.holder = null; this.spawn(c, q[0], q[1], q[2], .5); }
   }
   spawn(c, n, d, b, frac) { c.items = [{ path: segment(n, d, b), node: b, d }]; c.s = c.items[0].path.len * frac; c.v = 6; c.stuck = 0; c.stopped = false; c.brake = 0; c.spin = 0; this.extend(c); this.pose(c); }
   extend(c) {

@@ -2,11 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direksiyon Sınavı Simülatörü</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minik Sürücü</title>
+<meta name="description" content="6-8 yaş için basit, sesli sürüş ve trafik dersleri.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231454a8'/><circle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='3'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="src/style.css">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -14,41 +15,28 @@
 <canvas id="gl"></canvas>
 
 <div id="hud" hidden>
-  <section id="sign"><svg id="sign-i" viewBox="0 0 64 64" aria-hidden="true"></svg><div><b id="sign-t"></b><span id="sign-d"></span></div></section>
-  <ul id="tasks"></ul>
-  <section id="score"><div class="pts"><b id="pts">100</b><span>puan</span></div><div class="lim"><i data-c="red"></i><i data-c="yellow"></i><i data-c="blue"></i></div><ol id="errs"></ol></section>
-  <canvas id="map" width="340" height="340"></canvas>
-  <section id="dash">
-    <div class="ped" id="p-clutch"><div class="bar"><u></u><i></i></div><span>Debriyaj</span></div>
-    <div class="ped" id="p-brake"><div class="bar"><i></i></div><span>Fren</span></div>
-    <div class="ped" id="p-gas"><div class="bar"><i></i></div><span>Gaz</span></div>
-    <svg id="gate" viewBox="0 0 84 66"><path d="M12 12V54M36 12V54M60 12V54M12 33H60"/><g></g></svg>
-    <div class="num"><b id="kmh">0</b><span>km/sa</span></div>
-    <div class="num sm"><b id="rpm">0</b><span>d/dk</span></div>
-    <div class="lamps"><i id="l-left">◀</i><i id="l-hb">(P)</i><i id="l-belt">Kemer</i><i id="l-right">▶</i></div>
-  </section>
+  <section id="say" hidden><svg id="say-i" viewBox="0 0 64 64" aria-hidden="true"></svg><b id="say-t" aria-live="polite"></b><button id="b-say" aria-label="Tekrar dinle"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 24H20L36 10V54L20 40H8Z" fill="currentColor"/><path d="M45 22q8 10 0 20M52 14q14 18 0 36"/></svg></button></section>
+  <div id="count" hidden></div>
+  <div id="top"><button id="b-cam" aria-label="Kamerayı değiştir"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 20H18L24 11H40L46 20H58V52H6Z"/><circle cx="32" cy="35" r="10"/></svg></button><button id="b-pause" aria-label="Duraklat"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14V50M42 14V50" stroke-width="11"/></svg></button></div>
+  <div id="hand-l"><button id="k-sl" class="key sig" data-key="KeyQ" data-i="leftSig" aria-label="Sol sinyal"></button><button id="k-sr" class="key sig" data-key="KeyE" data-i="rightSig" aria-label="Sağ sinyal"></button><button id="k-left" class="key" data-key="ArrowLeft" data-i="left" aria-label="Sola"></button><button id="k-right" class="key" data-key="ArrowRight" data-i="right" aria-label="Sağa"></button></div>
+  <div id="hand-r"><button id="k-brake" class="key ped" data-key="ArrowDown"><i></i>Fren</button><button id="k-gas" class="key ped" data-key="ArrowUp"><i></i>Gaz</button></div>
+  <button id="k-belt" class="act" data-key="KeyK" data-i="belt" hidden>Kemerini tak</button><button id="k-off" class="act" data-key="KeyM" data-i="key" hidden>Motoru kapat</button>
   <div id="pins" hidden></div>
-  <section id="quiz" hidden><span id="q-no"></span><b id="q-ask" aria-live="polite"></b><span id="q-tip"></span><div id="q-opts"></div><div class="row"><button id="q-pass" class="ghost">Bilmiyorum</button><button id="q-skip" class="ghost">Soruları geç, sürüşe başla</button></div></section>
   <div id="toast" role="status"></div>
-  <div id="hint"></div>
 </div>
 
 <main id="menu" class="sheet">
   <div class="board">
-    <h1>Direksiyon Sınavı</h1>
-    <p>B sınıfı, düz vites. Araç bilgisi sorularını cevaplayın, aracı hazırlayın, güzergâhı tamamlayın, paralel park edip motoru durdurun.</p>
-    <div class="modes">
-      <button id="b-exam"><b>Sınava gir</b><span>100 puanla başlarsınız, 70 altına düşünce sınav biter.</span></button>
-      <button id="b-train"><b>Antrenman</b><span>Aynı parkur. Hatalar yazılır ama sürüş kesilmez.</span></button>
-    </div>
-    <div class="limits"><span class="red">1 kırmızı</span><span class="yellow">2 sarı</span><span class="blue">5 mavi</span><em>hata sınavdan bırakır.</em></div>
+    <h1>Minik Sürücü</h1>
+    <p>Bir ders seç, sürmeye başla!</p>
+    <div id="cards"></div>
+    <details><summary>Büyükler için</summary><p>6-8 yaş için sürüş ve trafik dersleri. Bilgisayarda ok tuşlarıyla, tablette ekrandaki düğmelerle oynanır. Sinyal için Q ve E, kemer için Enter kullanılabilir. Yönergeler Türkçe sesle okunur; ses gelmiyorsa cihazda Türkçe ses yüklü değildir. Çocuk bir kuralı kaçırırsa araba kendiliğinden durur ve nedeni anlatılır. Bu bir oyundur, gerçek sürüş eğitiminin yerini tutmaz.</p></details>
   </div>
-  <div id="keys" class="board keys"></div>
 </main>
 
-<div id="pause" class="sheet" hidden><div class="board small"><h2>Duraklatıldı</h2><div class="row"><button id="b-resume">Devam et</button><button id="b-restart" class="ghost">Baştan başla</button><button id="b-menu" class="ghost">Ana menü</button></div><div id="keys2" class="keys"></div></div></div>
+<div id="pause" class="sheet" hidden><div class="board small"><h2>Mola</h2><div class="row"><button id="b-resume">Devam et</button><button id="b-restart" class="ghost">Baştan başla</button><button id="b-mute" class="ghost">Sesi kapat</button><button id="b-menu" class="ghost">Dersler</button></div></div></div>
 
-<div id="result" class="sheet" hidden><div class="board"><h2 id="r-title"></h2><p id="r-sub"></p><div class="rscore"><b id="r-pts"></b><span>/ 100</span><div id="r-count"></div></div><ol id="r-list"></ol><div class="row"><button id="b-again">Tekrar dene</button><button id="b-home" class="ghost">Ana menü</button></div></div></div>
+<div id="result" class="sheet" hidden><div class="board small"><h2 id="r-title"></h2><div id="r-stars"></div><div id="r-know"><svg id="r-i" viewBox="0 0 64 64" aria-hidden="true"></svg><p id="r-learn"></p></div><ul id="r-tips"></ul><div class="row"><button id="b-next">Sonraki ders</button><button id="b-again" class="ghost">Bir daha</button><button id="b-home" class="ghost">Dersler</button></div></div></div>
 <div id="fade"></div>
 <div id="load">Şehir hazırlanıyor…</div>
 <script>

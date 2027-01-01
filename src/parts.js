@@ -13,7 +13,7 @@ const ICON = {
   brake: g => { g.beginPath(); g.arc(64, 64, 26, 0, 7); g.moveTo(28, 92); g.arc(64, 64, 42, 2.4, 3.9); g.moveTo(94, 34); g.arc(64, 64, 42, -.78, .78); g.stroke(); g.font = '800 38px Arial'; g.textAlign = 'center'; g.fillText('!', 64, 78); },
   hood: g => { g.beginPath(); g.moveTo(16, 84); g.lineTo(30, 66); g.lineTo(52, 62); g.lineTo(66, 62); g.lineTo(84, 64); g.lineTo(112, 72); g.lineTo(112, 88); g.lineTo(16, 88); g.closePath(); g.moveTo(52, 62); g.lineTo(18, 34); g.stroke(); },
   mirror: g => { g.strokeRect(24, 40, 62, 42); g.beginPath(); g.moveTo(86, 62); g.lineTo(106, 76); g.stroke(); },
-  gear: g => { g.beginPath(); for (const x of [34, 64, 94]) { g.moveTo(x, 42); g.lineTo(x, 86); } g.moveTo(34, 64); g.lineTo(94, 64); g.stroke(); g.font = '800 24px Arial'; g.textAlign = 'center'; '135'.split('').forEach((t, i) => g.fillText(t, 34 + i * 30, 34)); '24R'.split('').forEach((t, i) => g.fillText(t, 34 + i * 30, 112)); },
+  auto: g => { g.font = '800 30px Arial'; g.textAlign = 'center'; 'PRND'.split('').forEach((t, i) => g.fillText(t, 64, 36 + i * 27)); },
 };
 export const decal = (k, bg, fg, s, round) => new THREE.Mesh(round ? new THREE.CircleGeometry(s, 28) : new THREE.PlaneGeometry(s * 2, s * 2), std({ roughness: .55, map: tex(128, 128, g => { g.fillStyle = bg; g.fillRect(0, 0, 128, 128); g.strokeStyle = g.fillStyle = fg; g.lineWidth = 7; g.lineCap = g.lineJoin = 'round'; ICON[k](g); }, { repeat: false }) }));
 export const flat = (m, x, y, z, ry = Math.PI) => { m.rotation.set(-Math.PI / 2, 0, ry); m.position.set(x, y, z); return m; };
