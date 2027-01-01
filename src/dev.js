@@ -43,3 +43,5 @@ window.batch = async list => {
   const S = window.REP = { done: false, bad: [] }; for (const [k, n] of list) { const q = S[k] = { ort: 0, min: 100, bekleme: 0, yaya: 99, ev: {} }; for (let i = 1; i <= n; i++) {
     const r = window.runDrive(k, i), sc = +r.match(/ (\d+)p /)[1], d = +r.match(/ped(\S+)/)[1]; q.ort += sc / n; q.min = Math.min(q.min, sc); q.bekleme = Math.max(q.bekleme, +r.match(/bekleme(\d+)/)[1]); if (d < q.yaya) q.yaya = d; for (const m of r.matchAll(/s (\w+) @/g)) q.ev[m[1]] = (q.ev[m[1]] || 0) + 1;
     if (!/ result /.test(r) || d < .3 || k === 'kurallı' && sc < 100 || /crash/.test(r)) S.bad.push(r); await new Promise(f => setTimeout(f, 0)); } } S.done = true; };
+// Butun karakterleri yan yana dizer
+window.lineup = async (ang = 0, lit = true) => { const s = window.sim, T = await import('./toon.js'); window.LU?.forEach(o => s.scene.remove(o)); window.LU = T.PEOPLE.map((p, i) => { const w = T.walker(p); w.g.position.set(30 + i * .85, 0, 0); w.g.rotation.y = Math.PI + ang; s.scene.add(w.g); return w.g; }); return window.shot(34.2, 1.25, 7.2, 34.2, .85, 0, 62 / (innerWidth / innerHeight) * 1.1); };

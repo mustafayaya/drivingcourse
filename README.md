@@ -50,6 +50,7 @@ Sonra http://localhost:5173 adresini açın. Kurulum ve derleme yok. Three.js ve
 | `src/guide.js` | Yoldaki mavi oklar, durma alanları, yıldızlar |
 | `src/vehicle.js`, `src/input.js` | Otomatik vitesli araç; tuş ve dokunma |
 | `src/map.js`, `src/traffic.js` | Şehir planı, ışıklar, güzergâhlar; araçlar ve yayalar |
+| `src/toon.js` | Çizgi film tarzı karakterler: menüdeki çocuk, yan koltuktaki şapkalı arkadaş, yayalar |
 | `src/world.js`, `src/textures.js`, `src/geo.js` | Şehrin grafikleri |
 | `src/body.js`, `src/cabin.js`, `src/bays.js` | Araç modeli: dış gövde; kabin; motor bölmesi ve bagaj |
 | `src/surf.js`, `src/carmat.js`, `src/parts.js`, `src/car.js` | Modelin yüzey araçları, malzemeleri, parçaları; aynalar ve diğer arabalar |

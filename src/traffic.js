@@ -1,7 +1,8 @@
 // Yapay zeka trafigi ve yayalar
 import * as THREE from 'three';
 import { trafficCar, PAINTS } from './car.js';
-import { Mesher, rng } from './geo.js';
+import { rng } from './geo.js';
+import { walker, PEOPLE } from './toon.js';
 import { NODES, nodeAt, DIR, rightOf, isEW, LANE, HALF, entryDist, turnPoints, Path, lightState, signFor, groundH, CURB_H, RB, PED_X, STOP, BLOCKS } from './map.js';
 
 const D4 = [DIR.E, DIR.N, DIR.W, DIR.S];
@@ -84,19 +85,11 @@ export class Traffic {
 }
 
 // --- Yayalar ---
-function person(shirt, pants, hair, skin = 0xd9a583) {
-  const g = new THREE.Group(), M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), part = f => { const m = new Mesher(); f(m); const x = m.mesh(M, true); g.add(x); return x; }, S = new THREE.SphereGeometry(.5, 14, 10);
-  part(m => { m.add(new THREE.CapsuleGeometry(.17, .36, 4, 12), shirt, 0, 1.17, 0, 0, 0, 0, [1.15, 1, .78]); m.cyl(.05, .06, .1, skin, 0, 1.5, 0); m.add(S, skin, 0, 1.64, 0, 0, 0, 0, [.2, .25, .22]); m.add(S, hair, 0, 1.69, .025, 0, 0, 0, [.225, .2, .225]); m.cyl(.16, .17, .16, pants, 0, .92, 0); });
-  const limb = (x, y, f) => { const p = part(f); p.position.set(x, y, 0); return p; };
-  const leg = x => limb(x, .9, m => { m.add(new THREE.CapsuleGeometry(.075, .68, 4, 10), pants, 0, -.42, 0); m.box(.1, .08, .24, 0x1d1d1f, 0, -.85, -.05); }), arm = x => limb(x, 1.38, m => { m.add(new THREE.CapsuleGeometry(.05, .46, 4, 8), shirt, 0, -.26, 0); m.add(S, skin, 0, -.58, 0, 0, 0, 0, .1); });
-  return { g, l: [leg(-.095), leg(.095)], a: [arm(-.245), arm(.245)] };
-}
 export class Pedestrians {
   constructor(scene) {
-    const cols = [[0xb33a2e, 0x2a3446, 0x2a1c12], [0x2f5d8a, 0x3a3a3c, 0x111], [0xd9c9a8, 0x4a3b30, 0x4a2f1b], [0x3f7a55, 0x23262b, 0x1a1a1a], [0x7a4a86, 0x2b2b30, 0x2c1a10], [0xe2e2de, 0x36506e, 0x0f0f0f]];
     this.list = []; const R = rng(91);
-    for (let i = 0; i < 20; i++) { const v = person(...cols[i % 6]); scene.add(v.g); const b = BLOCKS[[5, 6, 9, 10, 4, 7, 1, 2, 13, 14][i % 10]]; this.list.push({ v, b, u: R() * 400, sp: 1 + R() * .5, sgn: R() < .5 ? 1 : -1, ph: R() * 6, road: false }); }
-    this.cross = [person(...cols[0]), person(...cols[3])].map((v, i) => { scene.add(v.g); return { v, cross: true, ph: i, road: false, i }; }); this.list.push(...this.cross); this.reset();
+    for (let i = 0; i < 20; i++) { const v = walker(PEOPLE[i % PEOPLE.length]); scene.add(v.g); const b = BLOCKS[[5, 6, 9, 10, 4, 7, 1, 2, 13, 14][i % 10]]; this.list.push({ v, b, u: R() * 400, sp: 1 + R() * .5, sgn: R() < .5 ? 1 : -1, ph: R() * 6, road: false }); }
+    this.cross = [walker(PEOPLE[3]), walker(PEOPLE[4])].map((v, i) => { scene.add(v.g); return { v, cross: true, ph: i, road: false, i }; }); this.list.push(...this.cross); this.reset();
   }
   reset() { for (const c of this.cross) { c.state = 'wait'; c.side = c.i ? -1 : 1; c.x = PED_X + (c.i ? .6 : -.5); c.z = c.side * (HALF + .9); c.sp = 1.35; c.road = false; c.cool = 0; } }
   // Oyuncu gecide yaklasinca karsiya gecmeye baslarlar
@@ -113,7 +106,7 @@ export class Pedestrians {
         p.u += p.sp * p.sgn * dt; const b = p.b, i = 2.4, w = b.x1 - b.x0 - 2 * i, l = b.z1 - b.z0 - 2 * i, P = 2 * (w + l); let u = ((p.u % P) + P) % P, dx, dz; if (u < w) { p.x = b.x0 + i + u; p.z = b.z1 - i; dx = 1; dz = 0; } else if ((u -= w) < l) { p.x = b.x1 - i; p.z = b.z1 - i - u; dx = 0; dz = -1; } else if ((u -= l) < w) { p.x = b.x1 - i - u; p.z = b.z0 + i; dx = -1; dz = 0; } else { u -= w; p.x = b.x0 + i; p.z = b.z0 + i + u; dx = 0; dz = 1; } p.h = Math.atan2(-dx * p.sgn, -dz * p.sgn);
         const rd = Math.hypot(p.x - RB.x, p.z - RB.z); if (rd < RB.R + 2) { const k = (RB.R + 2) / rd; p.x = RB.x + (p.x - RB.x) * k; p.z = RB.z + (p.z - RB.z) * k; }
       }
-      p.ph += dt * p.sp * 5.4 * mv; const s = Math.sin(p.ph) * .55 * mv, g = p.v.g; g.position.set(p.x, groundH(p.z) + (p.road ? 0 : CURB_H) + Math.abs(Math.cos(p.ph)) * .025 * mv, p.z); g.rotation.y = p.h; p.v.l[0].rotation.x = s; p.v.l[1].rotation.x = -s; p.v.a[0].rotation.x = -s * .8; p.v.a[1].rotation.x = s * .8;
+      p.v.g.visible = Math.hypot(p.x - player.x, p.z - player.z) < 120; if (!p.v.g.visible) continue; p.ph += dt * p.sp * 5.4 * p.v.stride * mv; const s = Math.sin(p.ph) * .55 * mv, g = p.v.g; g.position.set(p.x, groundH(p.z) + (p.road ? 0 : CURB_H) + Math.abs(Math.cos(p.ph)) * .025 * mv, p.z); g.rotation.y = p.h; p.v.l[0].rotation.x = s; p.v.l[1].rotation.x = -s; p.v.a[0].rotation.x = -s * .8; p.v.a[1].rotation.x = s * .8;
     }
   }
 }
