@@ -1,5 +1,8 @@
 // Klavye ve ekrandaki buyuk dugmeler ayni tuslara baglidir: oklar, fren, gaz.
 const MAP = { KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight', Space: 'ArrowDown' };
+// Dugmelerdeki tus harfleri: F klavye gibi farkli dizilimlerde o tusun gercek harfi yazilir
+addEventListener('keydown', () => document.body.classList.add('kbd'), { once: true });
+navigator.keyboard?.getLayoutMap?.().then(m => { for (const el of document.querySelectorAll('[data-cap]')) { const l = m.get('Key' + el.dataset.cap); if (l) el.dataset.cap = l.toLocaleUpperCase('tr'); } }).catch(() => {});
 export class Controls {
   constructor() {
     this.keys = new Set(); this.pressed = []; this.enabled = false; const code = e => MAP[e.code] || e.code;

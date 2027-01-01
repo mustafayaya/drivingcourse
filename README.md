@@ -25,10 +25,10 @@ Puanlar oyun için seçildi, resmî bir listeden alınmadı. Her kesintide doğr
 
 | İş | Klavye | Ekran |
 | --- | --- | --- |
-| Gaz / fren | ↑ / ↓ (veya boşluk) | Yeşil / kırmızı pedal |
-| Sağa / sola | → / ← | Ok düğmeleri |
+| Gaz / fren | ↑ / ↓ veya W / S (fren için boşluk da olur) | Yeşil / kırmızı pedal |
+| Sağa / sola | → / ← veya D / A | Ok düğmeleri |
 | Sinyal | Q / E | Turuncu oklar |
-| Kemer / motoru kapat (derslerde) | Enter | Ortadaki sarı düğme |
+| Kemer / motoru kapat (derslerde) | K / M veya Enter | Ortadaki sarı düğme |
 | Kamera / mola | C / Esc | Sağ üstteki düğmeler |
 
 Vites otomatiktir; araba yola paralel gider, oklar şerit içinde kaydırır. Dönmek için sinyal verilir ya da kavşakta ok basılı tutulur. Yönergeler cihazın Türkçe sesiyle okunur; cihazda Türkçe ses yoksa yalnızca yazı ve simge görünür.

@@ -17,10 +17,10 @@
 <div id="hud" hidden>
   <section id="say" hidden><svg id="say-i" viewBox="0 0 64 64" aria-hidden="true"></svg><b id="say-t" aria-live="polite"></b><button id="b-say" aria-label="Tekrar dinle"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 24H20L36 10V54L20 40H8Z" fill="currentColor"/><path d="M45 22q8 10 0 20M52 14q14 18 0 36"/></svg></button></section>
   <div id="count" hidden></div>
-  <div id="top"><button id="b-cam" aria-label="Kamerayı değiştir"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 20H18L24 11H40L46 20H58V52H6Z"/><circle cx="32" cy="35" r="10"/></svg></button><button id="b-pause" aria-label="Duraklat"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14V50M42 14V50" stroke-width="11"/></svg></button></div>
-  <div id="hand-l"><button id="k-sl" class="key sig" data-key="KeyQ" data-i="leftSig" aria-label="Sol sinyal"></button><button id="k-sr" class="key sig" data-key="KeyE" data-i="rightSig" aria-label="Sağ sinyal"></button><button id="k-left" class="key" data-key="ArrowLeft" data-i="left" aria-label="Sola"></button><button id="k-right" class="key" data-key="ArrowRight" data-i="right" aria-label="Sağa"></button></div>
-  <div id="hand-r"><button id="k-brake" class="key ped" data-key="ArrowDown"><i></i>Fren</button><button id="k-gas" class="key ped" data-key="ArrowUp"><i></i>Gaz</button></div>
-  <button id="k-belt" class="act" data-key="KeyK" data-i="belt" hidden>Kemerini tak</button><button id="k-off" class="act" data-key="KeyM" data-i="key" hidden>Motoru kapat</button>
+  <div id="top"><button id="b-cam" data-cap="C" aria-label="Kamerayı değiştir"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 20H18L24 11H40L46 20H58V52H6Z"/><circle cx="32" cy="35" r="10"/></svg></button><button id="b-pause" data-cap="Esc" aria-label="Duraklat"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14V50M42 14V50" stroke-width="11"/></svg></button></div>
+  <div id="hand-l"><button id="k-sl" class="key sig" data-key="KeyQ" data-cap="Q" data-i="leftSig" aria-label="Sol sinyal"></button><button id="k-sr" class="key sig" data-key="KeyE" data-cap="E" data-i="rightSig" aria-label="Sağ sinyal"></button><button id="k-left" class="key" data-key="ArrowLeft" data-cap="A" data-i="left" aria-label="Sola"></button><button id="k-right" class="key" data-key="ArrowRight" data-cap="D" data-i="right" aria-label="Sağa"></button></div>
+  <div id="hand-r"><button id="k-brake" class="key ped" data-key="ArrowDown" data-cap="S" data-cap2="↓" aria-label="Fren"><i></i>Fren</button><button id="k-gas" class="key ped" data-key="ArrowUp" data-cap="W" data-cap2="↑" aria-label="Gaz"><i></i>Gaz</button></div>
+  <button id="k-belt" class="act" data-key="KeyK" data-cap="K" aria-label="Kemerini tak" data-i="belt" hidden>Kemerini tak</button><button id="k-off" class="act" data-key="KeyM" data-cap="M" aria-label="Motoru kapat" data-i="key" hidden>Motoru kapat</button>
   <div id="toast" role="status"></div>
 </div>
 
@@ -31,7 +31,7 @@
     <button id="b-drive" data-i="wheel">Sürmeye başla</button>
     <p id="best" hidden></p>
     <details><summary>Alıştırma dersleri</summary><div id="cards"></div></details>
-    <details><summary>Büyükler için</summary><p>6-8 yaş için basit sürüş oyunu. Bilgisayarda ok tuşlarıyla, tablette ekrandaki düğmelerle oynanır. Sinyal için Q ve E kullanılabilir. Çocuk yolunu kendi seçer, kuralı çiğnerse puan kaybeder ve doğrusunu duyar: kırmızı ışık ve yaya 20, kaza 25, DUR levhası, yol vermeme, orta çizgi ve yakın takip 10, sinyal ve hız 5 puan. Yönergeler Türkçe sesle okunur; ses gelmiyorsa cihazda Türkçe ses yüklü değildir. Bu bir oyundur, gerçek sürüş eğitiminin yerini tutmaz.</p></details>
+    <details><summary>Büyükler için</summary><p>6-8 yaş için basit sürüş oyunu. Bilgisayarda ok tuşlarıyla ya da W, A, S, D ile, tablette ekrandaki düğmelerle oynanır. Sinyal tuşları Q ve E. Çocuk yolunu kendi seçer, kuralı çiğnerse puan kaybeder ve doğrusunu duyar: kırmızı ışık ve yaya 20, kaza 25, DUR levhası, yol vermeme, orta çizgi ve yakın takip 10, sinyal ve hız 5 puan. Yönergeler Türkçe sesle okunur; ses gelmiyorsa cihazda Türkçe ses yüklü değildir. Bu bir oyundur, gerçek sürüş eğitiminin yerini tutmaz.</p></details>
   </div>
 </main>
 

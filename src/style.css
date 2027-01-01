@@ -46,3 +46,12 @@ details { font-size: 16px; } summary { cursor: pointer; width: max-content; padd
 /* Menu: cocuk ve araba gorunsun diye pano genis ekranda solda, dik ekranda altta durur */
 @media (min-aspect-ratio: 23/20) { #menu { justify-content: flex-start; padding-left: 3vw; } #menu .board { width: min(660px, 52vw); margin-left: 0; margin-right: 0; } }
 @media (max-aspect-ratio: 23/20) { #menu { align-items: flex-end; padding-bottom: 20px; } #menu .board { margin-bottom: 0; padding: 18px 20px; } #b-drive { padding: 14px; font-size: 30px; } }
+/* Dugmelerin ustundeki klavye tuslari; dokunmatik cihazda ancak klavyeye basilinca gorunur */
+.key, #top button { position: relative; }
+[data-cap]::after, [data-cap2]::before { box-sizing: border-box; position: absolute; z-index: 1; display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 5px; font: 800 18px/1 'Baloo 2', system-ui, sans-serif; color: var(--ink); background: #fff; border: 2px solid #8fa3b6; border-bottom-width: 4px; border-radius: 8px; pointer-events: none; }
+[data-cap]::after { content: attr(data-cap); top: 6px; left: 6px; } [data-cap2]::before { content: attr(data-cap2); }
+#hand-l .key svg { translate: 7px 7px; } #hand-l .sig svg { translate: 13px 0; } #hand-l .sig::after { top: 50%; translate: 0 -50%; }
+.ped[data-cap]::after { top: -18px; left: calc(50% - 33px); } .ped[data-cap2]::before { top: -18px; left: calc(50% + 3px); }
+#top [data-cap]::after { top: auto; bottom: -16px; left: 50%; transform: translateX(-50%); font-size: 16px; height: 26px; } .act[data-cap]::after { top: -16px; left: 18px; }
+@media (max-width: 760px), (max-height: 520px) { [data-cap]::after, [data-cap2]::before { min-width: 24px; height: 24px; padding: 0 4px; font-size: 15px; } #hand-l .key:not(.sig)::after { top: 4px; } #hand-l .key::after { left: 4px; } .ped[data-cap]::after { top: -14px; left: calc(50% - 27px); } .ped[data-cap2]::before { top: -14px; } #top [data-cap]::after { height: 22px; font-size: 14px; bottom: -13px; } }
+@media (hover: none) { body:not(.kbd) #hand-l .key svg { translate: none; } body:not(.kbd) [data-cap]::after, body:not(.kbd) [data-cap2]::before { display: none; } }
