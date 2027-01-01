@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direksiyon Sınavı Simülatörü</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231454a8'/><circle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" hidden>
+  <section id="sign"><svg id="sign-i" viewBox="0 0 64 64" aria-hidden="true"></svg><div><b id="sign-t"></b><span id="sign-d"></span></div></section>
+  <ul id="tasks"></ul>
+  <section id="score"><div class="pts"><b id="pts">100</b><span>puan</span></div><div class="lim"><i data-c="red"></i><i data-c="yellow"></i><i data-c="blue"></i></div><ol id="errs"></ol></section>
+  <canvas id="map" width="340" height="340"></canvas>
+  <section id="dash">
+    <div class="ped" id="p-clutch"><div class="bar"><u></u><i></i></div><span>Debriyaj</span></div>
+    <div class="ped" id="p-brake"><div class="bar"><i></i></div><span>Fren</span></div>
+    <div class="ped" id="p-gas"><div class="bar"><i></i></div><span>Gaz</span></div>
+    <svg id="gate" viewBox="0 0 84 66"><path d="M12 12V54M36 12V54M60 12V54M12 33H60"/><g></g></svg>
+    <div class="num"><b id="kmh">0</b><span>km/sa</span></div>
+    <div class="num sm"><b id="rpm">0</b><span>d/dk</span></div>
+    <div class="lamps"><i id="l-left">◀</i><i id="l-hb">(P)</i><i id="l-belt">Kemer</i><i id="l-right">▶</i></div>
+  </section>
+  <div id="pins" hidden></div>
+  <section id="quiz" hidden><span id="q-no"></span><b id="q-ask" aria-live="polite"></b><span id="q-tip"></span><div id="q-opts"></div><div class="row"><button id="q-pass" class="ghost">Bilmiyorum</button><button id="q-skip" class="ghost">Soruları geç, sürüşe başla</button></div></section>
+  <div id="toast" role="status"></div>
+  <div id="hint"></div>
+</div>
+
+<main id="menu" class="sheet">
+  <div class="board">
+    <h1>Direksiyon Sınavı</h1>
+    <p>B sınıfı, düz vites. Araç bilgisi sorularını cevaplayın, aracı hazırlayın, güzergâhı tamamlayın, paralel park edip motoru durdurun.</p>
+    <div class="modes">
+      <button id="b-exam"><b>Sınava gir</b><span>100 puanla başlarsınız, 70 altına düşünce sınav biter.</span></button>
+      <button id="b-train"><b>Antrenman</b><span>Aynı parkur. Hatalar yazılır ama sürüş kesilmez.</span></button>
+    </div>
+    <div class="limits"><span class="red">1 kırmızı</span><span class="yellow">2 sarı</span><span class="blue">5 mavi</span><em>hata sınavdan bırakır.</em></div>
+  </div>
+  <div id="keys" class="board keys"></div>
+</main>
+
+<div id="pause" class="sheet" hidden><div class="board small"><h2>Duraklatıldı</h2><div class="row"><button id="b-resume">Devam et</button><button id="b-restart" class="ghost">Baştan başla</button><button id="b-menu" class="ghost">Ana menü</button></div><div id="keys2" class="keys"></div></div></div>
+
+<div id="result" class="sheet" hidden><div class="board"><h2 id="r-title"></h2><p id="r-sub"></p><div class="rscore"><b id="r-pts"></b><span>/ 100</span><div id="r-count"></div></div><ol id="r-list"></ol><div class="row"><button id="b-again">Tekrar dene</button><button id="b-home" class="ghost">Ana menü</button></div></div></div>
+<div id="fade"></div>
+<div id="load">Şehir hazırlanıyor…</div>
+<script>
+addEventListener('error', e => { if (e.target.tagName && e.target.tagName !== 'SCRIPT') return; const l = document.getElementById('load'); if (l) l.textContent = 'Yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.'; }, true);
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
