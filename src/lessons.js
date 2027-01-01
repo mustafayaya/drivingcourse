@@ -5,7 +5,6 @@ const { E, W, N, S } = DIR, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), at
 const FRONT = 2.03, LANE_R = 1.1, LANE_L = -1.3, PARK_OFF = 2.95;
 
 export const LESSONS = [
-  { id: 'tani', name: 'Arabayı tanı', icon: 'wheel', learn: 'Direksiyon arabayı döndürür. Fren arabayı durdurur.' },
   { id: 'dur', name: 'Git ve dur', icon: 'pedal', cap: 5.5, learn: 'Arabaya binince ilk iş kemer takarız.', legs: [
     { from: { x: 24, z: LANE }, to: { x: 128, z: LANE }, zones: [34, 78], go: 'Gaza bas, yavaşça git.' }] },
   { id: 'serit', name: 'Şeridinde git', icon: 'lane', cap: 5.5, learn: 'Kendi şeridimizin içinden gideriz.', legs: [

@@ -1,4 +1,5 @@
 import { LESSONS } from './lessons.js';
+import { TOUR } from './drive.js';
 const $ = id => document.getElementById(id), STORE = 'minik-surucu';
 // Okumayi yeni ogrenenler icin her yonergenin resmi var
 const P = (d, x = '') => `<path d="${d}"/>${x}`, lamp = '<rect x="20" y="4" width="24" height="56" rx="8"/><circle cx="32" cy="15" r="5" fill="#ff4b4b" stroke="none"/><circle cx="32" cy="32" r="5" fill="#ffc21a" stroke="none"/><circle cx="32" cy="49" r="5" fill="#2fd072" stroke="none"/>';
@@ -17,9 +18,9 @@ export class UI {
   save(id, stars) { this.saved[id] = Math.max(this.saved[id] || 0, stars); try { localStorage.setItem(STORE, JSON.stringify(this.saved)); } catch { /* ozel pencere: yildizlar yalnizca acikken kalir */ } }
   show(id) { for (const k of ['menu', 'pause', 'result']) $(k).hidden = k !== id; if (id === 'menu') this.cards(); }
   cards() {
-    const next = LESSONS.find(l => !this.saved[l.id]); $('cards').innerHTML = LESSONS.map((l, i) => `<button data-l="${l.id}" class="${l === next ? 'next' : ''}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[l.icon]}</svg><b>${i + 1}. ${l.name}</b><span class="stars" role="img" aria-label="${this.saved[l.id] || 0} yıldız">${[1, 2, 3].map(n => STAR(n <= (this.saved[l.id] || 0))).join('')}</span></button>`).join('');
+    const best = this.saved.puan; $('best').hidden = best === undefined; $('best').textContent = `En iyi puanın: ${best}`; $('cards').innerHTML = LESSONS.map((l, i) => `<button data-l="${l.id}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[l.icon]}</svg><b>${i + 1}. ${l.name}</b><span class="stars" role="img" aria-label="${this.saved[l.id] || 0} yıldız">${[1, 2, 3].map(n => STAR(n <= (this.saved[l.id] || 0))).join('')}</span></button>`).join('');
   }
-  hud(on, drive, cam) { $('hud').hidden = !on; $('hud').classList.toggle('sigs', !!drive); $('b-cam').hidden = !cam; this.cache = {}; this.say('', 'go'); $('toast').classList.remove('on'); }
+  hud(on, sigs) { $('hud').hidden = !on; $('hud').classList.toggle('sigs', !!sigs); this.cache = {}; this.pts = undefined; this.say('', 'go'); $('toast').classList.remove('on'); }
   set(id, v, f) { if (this.cache[id] === v) return; this.cache[id] = v; f ? f($(id), v) : $(id).textContent = v; }
   say(text, icon) { $('say').hidden = !text; $('say-t').textContent = text; $('say-i').innerHTML = ICON[icon] || ICON.go; }
   toast(title, text = '', kind = 'good') { const t = $('toast'); t.className = `on ${kind}`; t.innerHTML = '<b></b><span></span>'; t.children[0].textContent = title; t.children[1].textContent = text; clearTimeout(this.tt); this.tt = setTimeout(() => t.classList.remove('on'), kind === 'good' ? 2200 : 4200); }
@@ -28,14 +29,17 @@ export class UI {
     const C = les.cues; for (const [id, k] of [['k-gas', 'gas'], ['k-brake', 'brake'], ['k-left', 'left'], ['k-right', 'right'], ['k-sl', 'sigL'], ['k-sr', 'sigR']]) this.set(id, C.has(k), (e, v) => e.classList.toggle('cue', v));
     this.set('k-sl ', car.signal === 'left' && blink, (_, v) => $('k-sl').classList.toggle('lit', v)); this.set('k-sr ', car.signal === 'right' && blink, (_, v) => $('k-sr').classList.toggle('lit', v));
     this.set('k-belt', les.mode === 'belt', (e, v) => e.hidden = !v); this.set('k-off', les.mode === 'off', (e, v) => e.hidden = !v); this.set('pads', les.mode === 'drive', (_, v) => $('hud').classList.toggle('pads', v));
-    this.set('count', les.total ? `${les.got} / ${les.total}` : '', (e, v) => { e.hidden = !v; e.innerHTML = STAR(true) + `<b>${v}</b>`; });
-  }
-  pins(q) {
-    $('pins').hidden = !q; if (!q) return; const h = q.hint, L = [...q.pins]; if (h && !L.some(p => p[1] === 'ok')) L.push([h, 'hint']);
-    const s = q.blend === 1 ? L.map(([id, k]) => [q.spot(id, innerWidth, innerHeight), k]).filter(p => p[0]) : []; $('pins').innerHTML = s.map(([s, k]) => `<div class="${k}" style="left:${s.x.toFixed(1)}px;top:${s.y.toFixed(1)}px;--r:${Math.min(245, s.r).toFixed(0)}px">${k === 'hint' ? '' : `<span>${s.name}</span>`}</div>`).join('');
+    if (les.score !== undefined) { this.set('count', les.score, (e, v) => { const low = this.pts !== undefined && v < this.pts; this.pts = v; e.hidden = false; e.className = `pts${v < 60 ? ' low' : ''}`; e.innerHTML = `<b>${v}</b> puan<i><u></u></i>`; if (low) e.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 450); }); this.set('way', Math.min(100, Math.round(les.dist / TOUR * 100)), (_, v) => $('count').querySelector('u').style.width = `${v}%`); return; }
+    this.set('count', les.total ? `${les.got} / ${les.total}` : '', (e, v) => { e.hidden = !v; e.className = ''; e.innerHTML = STAR(true) + `<b>${v}</b>`; });
   }
   result(def, r) {
-    this.save(def.id, r.stars); $('r-title').textContent = ['', 'Dersi bitirdin!', 'Çok iyi sürdün!', 'Harikasın!'][r.stars]; $('r-stars').innerHTML = [1, 2, 3].map(n => STAR(n <= r.stars)).join('');
-    $('r-i').innerHTML = ICON[def.icon]; $('r-learn').textContent = def.learn; $('r-tips').innerHTML = r.tips.slice(0, 2).map(t => `<li><b>${t[0]}.</b> ${t[1]}</li>`).join(''); const last = def === LESSONS.at(-1); $('b-next').hidden = last; this.show('result');
+    $('r-pts').hidden = true; this.save(def.id, r.stars); $('r-title').textContent = ['', 'Dersi bitirdin!', 'Çok iyi sürdün!', 'Harikasın!'][r.stars]; $('r-stars').innerHTML = [1, 2, 3].map(n => STAR(n <= r.stars)).join('');
+    $('r-i').innerHTML = ICON[def.icon]; $('r-learn').textContent = def.learn; $('r-tips').innerHTML = r.tips.slice(0, 2).map(t => `<li><b>${t[0]}.</b> ${t[1]}</li>`).join(''); const last = def === LESSONS.at(-1); $('b-next').hidden = last; $('b-again').className = last ? '' : 'ghost'; this.show('result'); return `${$('r-title').textContent} ${def.learn}`;
+  }
+  // Serbest surus sonu: kalan puan ve puanin nereye gittigi
+  driveResult(r) {
+    const old = this.saved.puan, rec = r.score > 0 && (old === undefined || r.score > old); this.save('puan', r.score); const title = r.score === 0 ? 'Puanın bitti' : ['', 'Turu bitirdin!', 'Çok iyi sürdün!', 'Harikasın!'][r.stars], real = 'Gerçek arabayı büyükler kullanır. Sen arkada, çocuk koltuğunda, kemerli otur.';
+    $('r-title').textContent = title; $('r-pts').hidden = false; $('r-pts').textContent = `${r.score} puan${rec && old !== undefined ? ', yeni rekor!' : ''}`; $('r-stars').innerHTML = [1, 2, 3].map(n => STAR(n <= r.stars)).join(''); $('r-i').innerHTML = ICON.belt; $('r-learn').textContent = real;
+    $('r-tips').innerHTML = r.lost.slice(0, 3).map(l => `<li><b>−${l.pts}</b> ${l.title}${l.n > 1 ? ` (${l.n} kez)` : ''}. ${l.rule}</li>`).join(''); $('b-next').hidden = true; $('b-again').className = ''; this.show('result'); return `${title}${r.score ? ` ${r.score} puan aldın.` : ' Bir daha dene.'} ${r.lost[0] ? r.lost[0].rule : real}`;
   }
 }

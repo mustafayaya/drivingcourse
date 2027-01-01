@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { tex } from './textures.js';
 
-// Gosterge paneli duzlemi: car.js cizer, quiz.js uzerindeki parcalari bulur
+// Gosterge paneli duzlemi: car.js cizer
 export const PANEL = { x: -.36, y: .988, z: -.49, w: .27, h: .0928, rx: -.28 };
 const std = o => new THREE.MeshStandardMaterial(o);
 // Kapak uzerindeki simgeler (gercek araclardaki gibi)

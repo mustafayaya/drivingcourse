@@ -1,4 +1,4 @@
-// Kaput altindaki motor bolmesi, bagaj ve avadanlik. Konumlar quiz.js'teki gosterilen parcalarla ayni.
+// Kaput altindaki motor bolmesi, bagaj ve avadanlik. Konumlar arac yerel ekseninde.
 import * as THREE from 'three';
 import { tex } from './textures.js';
 import { grid, both, cut, shift, skirt, flip, bakeAO, smooth, mix } from './surf.js';

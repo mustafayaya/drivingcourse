@@ -5,7 +5,7 @@ import { Mesher, rng } from './geo.js';
 import { NODES, nodeAt, DIR, rightOf, isEW, LANE, HALF, entryDist, turnPoints, Path, lightState, signFor, groundH, CURB_H, RB, PED_X, STOP, BLOCKS } from './map.js';
 
 const D4 = [DIR.E, DIR.N, DIR.W, DIR.S];
-const next = (n, d) => { const i = n.i + d.x, j = n.j - d.z; return i >= 0 && i < 3 && j >= 0 && j < 3 ? nodeAt(i, j) : null; };
+export const next = (n, d) => { const i = n.i + d.x, j = n.j - d.z; return i >= 0 && i < 3 && j >= 0 && j < 3 ? nodeAt(i, j) : null; };
 const segment = (a, d, b) => { const r = rightOf(d), e0 = entryDist(a), e1 = entryDist(b); return new Path([{ x: a.x + d.x * e0 + r.x * LANE, z: a.z + d.z * e0 + r.z * LANE }, { x: b.x - d.x * e1 + r.x * LANE, z: b.z - d.z * e1 + r.z * LANE }]); };
 const CRUISE = 11.8;
 
@@ -106,7 +106,7 @@ export class Pedestrians {
       if (p.cross) {
         const f = player.fwd, ahead = (PED_X - player.x) * f.x, near = Math.abs(player.z) < 5 && Math.abs(f.x) > .8 && ahead > 0; p.cool -= dt; mv = 0;
         const ttc = ahead / Math.max(player.v, 2);
-        if (p.state === 'wait' && near && p.cool <= 0 && ((ahead < 42 && ahead > 18 && ttc > 2.6) || (ahead <= 18 && player.v < .5)) && p.i === (f.x > 0 ? 0 : 1)) p.state = 'go';
+        if (p.state === 'wait' && near && p.cool <= 0 && ((ahead < 42 && ahead > 18 && ttc > 2.6) || (ahead <= 18 && ahead > 5 && player.v < .5)) && p.i === (f.x > 0 ? 0 : 1)) p.state = 'go';
         if (p.state === 'go') { mv = 1; p.z -= p.side * p.sp * dt; p.h = p.side > 0 ? 0 : Math.PI; if (p.z * p.side < -(HALF + .9)) { p.state = 'wait'; p.side *= -1; p.cool = 40; } } else p.h = p.side > 0 ? 0 : Math.PI;
         p.road = Math.abs(p.z) < HALF;
       } else {

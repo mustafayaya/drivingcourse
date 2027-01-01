@@ -1,4 +1,4 @@
-// Cocuklar icin basit arac: otomatik vites, gaz ve fren. Hiz ust siniri ve "ogretmen freni" lessons.js'ten gelir.
+// Cocuklar icin basit arac: otomatik vites, gaz ve fren. Hiz ust siniri ve "ogretmen freni" drive.js ve lessons.js'ten gelir.
 import { groundH, slopeZ, curbDepth, CURB_H } from './map.js';
 
 export const SPEC = { wheelbase: 2.55, rw: 0.30, len: 4.06, width: 1.74, rear: 1.28, maxSteer: 0.63, wheelTurns: 540 };
@@ -26,11 +26,11 @@ export class Vehicle {
     const v0 = this.v, f = this.fwd; this.grade = slopeZ(this.z) * f.z;
     // Boyuna: gaz cap'e yaklastikca azalir; cap dusunce arac kendiliginden yavaslar
     let a = 0; const gas = this.on && !this.handbrake && !this.help ? this.gas : 0;
-    if (this.v > this.cap + .2) a = -2.4; else if (gas > .05) a = gas * 2.6 * clamp((this.cap - this.v) / 1.2, 0, 1); else a = -.8;
+    if (this.v > this.cap + .2) a = -2.4; else if (gas > .05) a = gas * (this.v > 10 ? 1.3 : 2.6) * clamp((this.cap - this.v) / 1.2, 0, 1); else a = -.8;
     a -= this.brake * BRAKE; if (this.help) a = Math.min(a, -this.help); if (this.handbrake) a -= 6;
     this.v = Math.max(0, this.v + a * dt); this.acc += ((this.v - v0) / Math.max(dt, 1e-4) - this.acc) * Math.min(1, dt * 14);
-    // Motor sesi icin devir: uc vitesli otomatik gibi
-    const g = this.v < 2.6 ? this.v / 2.6 : this.v < 5.2 ? .35 + .65 * (this.v - 2.6) / 2.6 : .4 + .6 * (this.v - 5.2) / 3.4, rpm = this.on ? 850 + g * 1100 + gas * 450 : 0; this.w += (rpm / RPM - this.w) * Math.min(1, dt * 5);
+    // Motor sesi icin devir: dort vitesli otomatik gibi
+    const g = this.v < 2.6 ? this.v / 2.6 : this.v < 5.2 ? .35 + .65 * (this.v - 2.6) / 2.6 : this.v < 9 ? .4 + .6 * (this.v - 5.2) / 3.8 : .45 + .6 * (this.v - 9) / 7.5, rpm = this.on ? 850 + g * 1100 + gas * 450 : 0; this.w += (rpm / RPM - this.w) * Math.min(1, dt * 5);
 
     // Yanal: arka aks referansli bisiklet modeli
     const yaw = -this.v * Math.tan(this.steer * SPEC.maxSteer) / SPEC.wheelbase; this.yawRate = yaw;
